@@ -24,6 +24,15 @@ After fetching the repo file and applying the patch described above, you will be
 Since 2.4.4, only official packages are listed under package manager by default.
 To install unofficial/extra packages on pfSense 2.4.4 or higher, you need to apply via system patches the file 244_unofficial_packages_list.patch
 
+# What the after 2.4.4 patch actually does
+
+Every patch file in this repo changes one pfSense core file, /etc/inc/pkg-utils.inc, in two places:
+
+1. The `-r {$g['product_name']}` repository restriction is removed from the pkg queries (the else branch sets `$repo_param` to an empty string), so queries are no longer limited to the official repository and also see the extra repositories enabled by the conf files above.
+2. When building the package list, pfSense skips every package whose origin repository does not match the product name (`rtrim($out) != $g['product_name']` followed by `continue`). The patch comments out that `continue`, so packages installed from the Unofficial repository appear under System -> Package Manager.
+
+In other words, the patch does not install anything by itself: it removes the official-repository-only filter pfSense applies to the package listing since 2.4.4. The same two changes ship as per-version variants (244_, 25_, 26_, 27_; the 2.7 variant reads the product name through `g_get()` instead of `$g[]`), so apply the file matching your pfSense version.
+
 Video tutorial to enable Unofficial repo in portuguese, but easy to follow without sound
 https://www.youtube.com/watch?v=NuhxsyatYAs
 
